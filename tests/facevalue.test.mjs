@@ -36,6 +36,9 @@ test("2.4x face value is over the cap, with the overage for all tickets", () => 
   assert.equal(r.verdict, VERDICT.OVER);
   assert.equal(r.readings[0].ratio_to_face_value, 2.4);
   assert.equal(r.readings[0].over_cap_total, 176.4);
+  assert.equal(r.readings[0].asked_total, 326.4);
+  assert.equal(r.readings[0].cap_total, 150);
+  assert.equal(r.readings[0].paid_total, 150);
 });
 
 test("a 10% cap allows 10% over the paid price", () => {
