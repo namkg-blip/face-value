@@ -2,12 +2,13 @@
 
 **Is that resale ticket price fair? Ask the organizer, not the seller.**
 
-Face Value is three open agentic websites on three origins that check a resale ticket price against the price the event's organizer publishes, with the organizer's own code:
+Face Value is four open agentic websites on four origins that check a resale ticket price against the price the event's organizer publishes, with the organizer's own code:
 
 | Site | Role | Agent network |
 |---|---|---|
 | [Face Value Check](https://namkg-blip.github.io/face-value/) (this repo) | A fan pastes a resale post from anywhere. The assistant reads it, the organizer's code checks it, and the page shows the organizer's numbers, a receipt of what was sent, and what a price check cannot prove. | `https://namkg-blip.github.io/face-value/face_value_check` |
 | [Fernquay Music Hall](https://fv-demo-hall.github.io/) ([repo](https://github.com/fv-demo-hall/fv-demo-hall.github.io)) | A made-up organizer. Publishes face values, fees, per-buyer limits and resale caps in one file, and shares a price check with every site. | `https://fv-demo-hall.github.io/fernquay_music_hall` |
+| [Pier Nine Comedy](https://fv-demo-pier.github.io/) ([repo](https://github.com/fv-demo-pier/fv-demo-pier.github.io)) | A second made-up organizer with a different rule: up to 20% over face value, fees not counted. Same shared check, no new code in the other sites. | `https://fv-demo-pier.github.io/pier_nine_comedy` |
 | [Second Seat](https://fv-demo-resale.github.io/) ([repo](https://github.com/fv-demo-resale/fv-demo-resale.github.io)) | A made-up resale board. Refuses a listing over the organizer's cap before it goes up. | `https://fv-demo-resale.github.io/second_seat` |
 
 ## Why
