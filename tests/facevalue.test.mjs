@@ -56,6 +56,14 @@ test("a title with two performances needs the date", () => {
   assert.equal(dated.verdict, VERDICT.WITHIN);
 });
 
+test("a day with no year finds the performance", () => {
+  const r = Check.listing(terms, { event_title: "Winter Orchestra", month_day: "02-12", tier_name: "Stalls A", quantity: 2, price: 160, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.OVER);
+  assert.equal(r.event.date, "2027-02-12");
+  const none = Check.listing(terms, { event_title: "Winter Orchestra", month_day: "02-14", tier_name: "Stalls A", quantity: 2, price: 160, price_basis: "per_ticket" });
+  assert.equal(none.verdict, VERDICT.CANNOT_VERIFY);
+});
+
 test("the same tier name has a different face value on another date", () => {
   const fri = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
   const sat = Check.listing(terms, { event_id: "winter-orchestra-2027-02-13", tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });

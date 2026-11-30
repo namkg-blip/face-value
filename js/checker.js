@@ -34,7 +34,7 @@ export class Checker {
       };
     }
     const fields = {};
-    for (const key of ["event_id", "event_title", "date", "tier_id", "tier_name", "quantity", "price", "price_basis"]) {
+    for (const key of ["event_id", "event_title", "date", "month_day", "tier_id", "tier_name", "quantity", "price", "price_basis"]) {
       if (args[key] !== undefined && args[key] !== "") fields[key] = args[key];
     }
     const result = await BridgeCall.read(organizer.bridge, "check_resale_price", fields, args.organizer);
