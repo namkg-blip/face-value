@@ -108,7 +108,7 @@ class CheckerPage {
       p.append(text);
       card.append(p);
     };
-    if (r.listing) add("Listing", `${r.listing.id} on ${r.listing_read_from}: ${r.listing.event_title}, ${r.listing.tier_name}, ${r.listing.quantity} x ${r.listing.price} USD`);
+    if (r.listing) add("Listing", `${r.listing.id} on ${r.listing_read_from}: ${r.listing.event_title}, ${r.listing.tier_name}, ${r.listing.quantity} x ${r.listing.price} ${r.currency || "GBP"}`);
     if (r.event) add("Event", `${r.event.title}, ${r.event.date}${r.tier ? ", " + r.tier.name : ""}`);
     for (const reason of r.reasons || (r.reason ? [r.reason] : [])) add("", reason);
     for (const flag of r.flags || []) add("Also", flag);
@@ -117,7 +117,7 @@ class CheckerPage {
     }
     for (const x of r.readings || []) {
       const over = x.over_cap_total > 0 ? `${x.over_cap_total.toFixed(2)} ${r.currency} over the cap in total` : "within the cap";
-      add(x.basis === "total" ? "If the price is for all tickets" : "Per ticket", `${x.per_ticket.toFixed(2)} ${r.currency} = ${x.ratio_to_price_paid}x what the buyer paid (${x.ratio_to_face_value}x face value); ${over}`);
+      add(x.basis === "total" ? "If the price is for all tickets" : "Per ticket", `${x.per_ticket.toFixed(2)} ${r.currency} = ${x.ratio_to_price_paid}x the listed price with fees (${x.ratio_to_face_value}x face value); ${over}`);
     }
     if (r.candidates?.length) add("Which one?", r.candidates.join(", "));
     if (r.receipt) add("Sent", `to ${r.receipt.at}: ${JSON.stringify(r.receipt.sent)}. Not sent: ${r.receipt.not_sent}.`);

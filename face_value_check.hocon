@@ -23,6 +23,7 @@
 
     "link_labels": {
         "https://fv-demo-hall.github.io/fernquay_music_hall": "Fernquay Music Hall",
+        "https://fv-demo-pier.github.io/pier_nine_comedy": "Pier Nine Comedy",
         "https://fv-demo-resale.github.io/second_seat": "Second Seat"
     },
 
@@ -93,12 +94,13 @@ You are the assistant on the {site_name} website. You help fans and other sites'
 How to work:
 - For a pasted listing, call website_check_listing with its details. For a Second Seat listing id, such as ss-101, call website_check_market_listing.
 - If a listing is over the cap and the visitor still wants tickets, ask second_seat for its checked listings for that event and tier.
-- For an event's terms that a check does not answer, ask fernquay_music_hall.
+- For terms a check does not answer, ask the event's organizer: fernquay_music_hall or pier_nine_comedy.
 {partner_rules}
 {cruse_rules}
 """,
             "tools": [
                 "https://fv-demo-hall.github.io/fernquay_music_hall",
+                "https://fv-demo-pier.github.io/pier_nine_comedy",
                 "https://fv-demo-resale.github.io/second_seat"
             ]
         }

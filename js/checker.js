@@ -54,10 +54,11 @@ export class Checker {
 
   static async check(args) {
     const name = Checker.knownName(args.organizer);
-    if (!name && Object.keys(Checker.directory().organizers).length && (!args.organizer || args.organizer.trim() === "")) {
-      // No organizer named: ask the ones this checker knows, one by one.
+    if (!name && Object.keys(Checker.directory().organizers).length && !args._probing) {
+      // No organizer named, or one written differently ("Fernquay Hall"): ask the ones this
+      // checker knows, one by one, and use the one whose terms list the event.
       for (const known of Object.keys(Checker.directory().organizers)) {
-        const r = await Checker.check({ ...args, organizer: known });
+        const r = await Checker.check({ ...args, organizer: known, _probing: true });
         const unknown = r.verdict === "cannot_verify" && /not in the organizer's terms|does not name the event|declined/.test((r.reasons || [r.reason]).join(" "));
         if (!unknown) return r;
       }
@@ -69,7 +70,7 @@ export class Checker {
       return {
         ok: false,
         verdict: "cannot_verify",
-        reason: `${args.organizer || "This organizer"} publishes no resale terms this checker can read. Organizers it can check today: ${known}. Without the organizer's terms there is no face value to compare with, so no verdict.`,
+        reason: `No organizer this checker knows lists this event${args.organizer ? ` (the listing names "${args.organizer}")` : ""}. Organizers it can check today: ${known}. Without the organizer's terms there is no face value to compare with, so no verdict.`,
         cannot_prove: [...CANNOT_PROVE],
       };
     }

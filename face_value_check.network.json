@@ -17,6 +17,7 @@
   },
   "link_labels": {
     "https://fv-demo-hall.github.io/fernquay_music_hall": "Fernquay Music Hall",
+    "https://fv-demo-pier.github.io/pier_nine_comedy": "Pier Nine Comedy",
     "https://fv-demo-resale.github.io/second_seat": "Second Seat"
   },
   "commondefs": {
@@ -46,9 +47,10 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help fans and other sites' agents check resale ticket listings against the organizer's face values, fees and resale cap.\n{grounding_rules}\n{price_rules}\nHow to work:\n- For a pasted listing, call website_check_listing with its details. For a Second Seat listing id, such as ss-101, call website_check_market_listing.\n- If a listing is over the cap and the visitor still wants tickets, ask second_seat for its checked listings for that event and tier.\n- For an event's terms that a check does not answer, ask fernquay_music_hall.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help fans and other sites' agents check resale ticket listings against the organizer's face values, fees and resale cap.\n{grounding_rules}\n{price_rules}\nHow to work:\n- For a pasted listing, call website_check_listing with its details. For a Second Seat listing id, such as ss-101, call website_check_market_listing.\n- If a listing is over the cap and the visitor still wants tickets, ask second_seat for its checked listings for that event and tier.\n- For terms a check does not answer, ask the event's organizer: fernquay_music_hall or pier_nine_comedy.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "https://fv-demo-hall.github.io/fernquay_music_hall",
+        "https://fv-demo-pier.github.io/pier_nine_comedy",
         "https://fv-demo-resale.github.io/second_seat"
       ]
     }
