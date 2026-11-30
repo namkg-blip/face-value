@@ -108,7 +108,7 @@ class CheckerPage {
       p.append(text);
       card.append(p);
     };
-    if (r.listing) add("Listing", `${r.listing.id} on ${r.listing_read_from}: ${r.listing.event_title}, ${r.listing.tier_name}, ${r.listing.quantity} x ${r.listing.price} ${r.currency || "GBP"}`);
+    if (r.listing) add("Listing", `${r.listing.id} on ${r.listing_read_from}: ${r.listing.event_title}, ${r.listing.tier_name}, ${r.listing.quantity} x ${r.listing.price} ${r.listing.currency || r.currency || ""}`);
     if (r.event) add("Event", `${r.event.title}, ${r.event.date}${r.tier ? ", " + r.tier.name : ""}`);
     for (const reason of r.reasons || (r.reason ? [r.reason] : [])) add("", reason);
     for (const flag of r.flags || []) add("Also", flag);
@@ -117,7 +117,11 @@ class CheckerPage {
     }
     for (const x of r.readings || []) {
       const over = x.over_cap_total > 0 ? `${x.over_cap_total.toFixed(2)} ${r.currency} over the cap in total` : "within the cap";
+      if (x.basis === "total") add("Totals", `asked ${x.asked_total.toFixed(2)} ${r.currency} for all tickets; cap for all tickets ${x.cap_total.toFixed(2)} ${r.currency}`);
       add(x.basis === "total" ? "If the price is for all tickets" : "Per ticket", `${x.per_ticket.toFixed(2)} ${r.currency} = ${x.ratio_to_price_paid}x the listed price with fees (${x.ratio_to_face_value}x face value); ${over}`);
+    }
+    if (r.highest_cap_on_this_date !== undefined && r.highest_cap_on_this_date !== r.cap_per_ticket) {
+      add("Watch out", `the dearest seat tier on this date has a cap of ${r.highest_cap_on_this_date.toFixed(2)} ${r.currency}; a cheaper seat listed under a dearer tier name would pass this check`);
     }
     if (r.candidates?.length) add("Which one?", r.candidates.join(", "));
     if (r.receipt) add("Sent", `to ${r.receipt.at}: ${JSON.stringify(r.receipt.sent)}. Not sent: ${r.receipt.not_sent}.`);
@@ -191,6 +195,21 @@ class CheckerPage {
    */
   start() {
     Checker.consent = CheckerPage.consent;
+    const examples = {
+      "hall-over": { organizer: "Fernquay Music Hall", event_title: "Fernquay Winter Orchestra", date: "2027-02-12", tier_name: "Stalls A", quantity: 2, price: 160, price_basis: "per_ticket" },
+      "pier-over": { organizer: "Pier Nine Comedy", event_title: "Dockside Comedy Night", date: "2027-02-20", tier_name: "General", quantity: 2, price: 32, price_basis: "per_ticket" },
+      "gala": { organizer: "Fernquay Music Hall", event_title: "Harbour Lights Charity Gala", date: "2027-03-20", tier_name: "Gala Seat", quantity: 1, price: 90, price_basis: "per_ticket" },
+      "vague": { organizer: "Fernquay Music Hall", event_title: "Winter Orchestra", date: "", tier_name: "Balcony", quantity: 2, price: 120, price_basis: "unknown" },
+    };
+    for (const button of document.querySelectorAll("[data-example]")) {
+      button.addEventListener("click", () => {
+        const form = document.querySelector("#check-form");
+        for (const [key, value] of Object.entries(examples[button.dataset.example])) {
+          if (form.elements[key]) form.elements[key].value = value;
+        }
+        form.requestSubmit();
+      });
+    }
     const organizer = document.querySelector("#c-organizer");
     for (const name of Object.keys(Checker.directory().organizers)) {
       const option = document.createElement("option");

@@ -179,3 +179,5 @@ dialog.consent::backdrop { background: rgba(0, 0, 0, 0.35); }
 dialog.consent h2 { margin-top: 0; font-size: 20px; }
 dialog.consent pre { background: var(--bg); padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
 dialog.consent button { margin: 8px 8px 0 0; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }

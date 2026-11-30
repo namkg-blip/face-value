@@ -67,7 +67,7 @@ export class Checker {
         const r = await Checker.check({ ...args, organizer: known, _probing: true });
         const text = (r.reasons || [r.reason]).join(" ");
         if (/declined/.test(text)) declined += 1;
-        const unknown = r.verdict === "cannot_verify" && /not in the organizer's terms|does not name the event|declined/.test(text);
+        const unknown = r.verdict === "cannot_verify" && (["event_not_found", "event_not_named"].includes(r.reason_code) || /declined/.test(text));
         if (!unknown) return r;
       }
       if (declined) {
@@ -128,6 +128,7 @@ export class Checker {
       quantity: l.quantity,
       price: l.price,
       price_basis: l.price_basis,
+      currency: l.currency,
     });
     return { ...check, listing: l, listing_read_from: new URL(market.bridge).origin };
   }

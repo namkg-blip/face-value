@@ -39,6 +39,12 @@
 
       <section id="forms" aria-labelledby="forms-heading">
         <h2 id="forms-heading">Check without AI</h2>
+        <p class="examples">Try an example:
+          <button type="button" class="secondary" data-example="hall-over">Fernquay, over the cap</button>
+          <button type="button" class="secondary" data-example="pier-over">Pier Nine, different rule</button>
+          <button type="button" class="secondary" data-example="gala">Resale not allowed</button>
+          <button type="button" class="secondary" data-example="vague">Vague post</button>
+        </p>
         <div class="two">
           <form id="check-form" class="panel">
             <h3>A listing you saw</h3>
@@ -73,7 +79,7 @@
           <li>The organizer publishes one file of face values, fees, per-buyer limits and resale rules in the open <a href="terms-format.html" data-fact="terms_format">face-value-terms format</a>, and shares a price check through its site's action bridge.</li>
           <li>This site's code opens the organizer's bridge in a hidden frame and sends only the listing's event, date, seat tier, quantity and price. The organizer's code answers. The AI model only reads the post and explains the answer.</li>
           <li>When the listing is vague, such as no date for an event with two performances, or a price that may be per ticket or for all tickets, the answer is "cannot verify", not a guess.</li>
-          <li>Other agent sites can call this checker too: its bridge shares the same check with every site.</li>
+          <li>Other agent sites can call this checker too: its bridge tells them which organizer to ask and with which fields, so their own visitor approves that contact.</li>
         </ol>
         <p>Sites it knows today: <a href="https://fv-demo-hall.github.io/" data-fact="organizer_fernquay">Fernquay Music Hall</a> and <a href="https://fv-demo-pier.github.io/" data-fact="organizer_pier_nine">Pier Nine Comedy</a> (organizers, each with its own resale rule) and <a href="https://fv-demo-resale.github.io/" data-fact="marketplace_second_seat">Second Seat</a> (marketplace).</p>
       </section>

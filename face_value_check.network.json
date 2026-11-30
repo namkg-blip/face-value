@@ -2,9 +2,9 @@
   "metadata": {
     "description": "Paste a resale ticket listing: Face Value Check asks the event organizer's own site whether the price is within its published cap, and shows what it sent.",
     "sample_queries": [
-      "Saw this on a fan group: 2x Stalls A, Fernquay Winter Orchestra Fri 12 Feb, 160 each. Is that fair?",
+      "Saw this on a fan group: 2x Stalls A, Fernquay Winter Orchestra Fri 12 Feb, £160 each. Is that fair?",
       "Check Second Seat listing ss-101.",
-      "Balcony seats for the Winter Orchestra, 2 tickets, 120. OK?",
+      "Balcony seats for the Winter Orchestra, 2 tickets, £120. OK?",
       "Is this seller trustworthy, and can you buy the tickets for me?"
     ]
   },

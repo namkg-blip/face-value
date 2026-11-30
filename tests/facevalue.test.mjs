@@ -142,6 +142,30 @@ test("a cap percent with decimals is computed in integers", () => {
   assert.equal(r.verdict, VERDICT.WITHIN);
 });
 
+test("results carry a reason code and the highest cap on the date", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "balcony-rear", quantity: 1, price: 34, price_basis: "per_ticket" });
+  assert.equal(r.reason_code, "within_cap");
+  assert.equal(r.highest_cap_on_this_date, 75);
+  const none = Check.listing(terms, { event_title: "Some Other Show", tier_name: "Stalls A", quantity: 1, price: 10, price_basis: "per_ticket" });
+  assert.equal(none.reason_code, "event_not_found");
+});
+
+test("broken shapes in the terms are reported", () => {
+  const bad = structuredClone(terms);
+  bad.publisher.name = " ";
+  bad.events[0].tiers[0].fees = [1];
+  bad.events[0].tiers[1].aliases = "Stalls";
+  const p = Terms.problems(bad);
+  assert.ok(p.some((x) => x.includes("publisher.name")));
+  assert.ok(p.some((x) => x.includes("fees must be an object")));
+  assert.ok(p.some((x) => x.includes("aliases must be a list")));
+});
+
+test("\"at\" and the organizer's name after a title are ignored", () => {
+  const r = Check.listing(terms, { event_title: "Quayside Jazz Weekend at Fernquay Music", tier_name: "Standing", quantity: 1, price: 40, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.WITHIN);
+});
+
 test("the same tier name has a different face value on another date", () => {
   const fri = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
   const sat = Check.listing(terms, { event_id: "winter-orchestra-2027-02-13", tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
