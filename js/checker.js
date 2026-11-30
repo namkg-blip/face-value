@@ -45,7 +45,7 @@ export class Checker {
         asked: args.organizer,
         at: new URL(organizer.bridge).origin,
         sent: fields,
-        not_sent: "nothing about you, the seller or this chat",
+        not_sent: "no personal details, no seller details and no chat text (the organizer's site, like any site, sees the browser's network address)",
       },
     };
   }

@@ -21,7 +21,6 @@
         "version": 1
     },
 
-    # Local URLs: before hosting, put each partner's https network URL here, in "tools", and its origin in allowed_peers.
     "link_labels": {
         "https://fv-demo-hall.github.io/fernquay_music_hall": "Fernquay Music Hall",
         "https://fv-demo-resale.github.io/second_seat": "Second Seat"

@@ -64,6 +64,32 @@ test("a day with no year finds the performance", () => {
   assert.equal(none.verdict, VERDICT.CANNOT_VERIFY);
 });
 
+test("a title with extra words is not bound to the organizer's event", () => {
+  const r = Check.listing(terms, { event_title: "Fernquay Winter Orchestra Tribute Night", date: "2027-02-12", tier_name: "Stalls A", quantity: 1, price: 70, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
+  assert.match(r.reasons[0], /tribute night/);
+  const one = Check.listing(terms, { event_title: "Orchestra", date: "2027-02-12", tier_name: "Stalls A", quantity: 1, price: 70, price_basis: "per_ticket" });
+  assert.equal(one.verdict, VERDICT.CANNOT_VERIFY);
+});
+
+test("a total over the cap by one cent is over, even split per ticket", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 3, price: 225.01, price_basis: "total" });
+  assert.equal(r.verdict, VERDICT.OVER);
+  assert.equal(r.readings[0].over_cap_total, 0.01);
+});
+
+test("the ratio is also given against what the buyer paid", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 2, price: 75, price_basis: "per_ticket" });
+  assert.equal(r.readings[0].ratio_to_face_value, 1.1);
+  assert.equal(r.readings[0].ratio_to_price_paid, 1);
+});
+
+test("an impossible calendar date makes the terms invalid", () => {
+  const bad = structuredClone(terms);
+  bad.events[0].date = "2027-02-31";
+  assert.ok(Terms.problems(bad).some((p) => p.includes("real date")));
+});
+
 test("the same tier name has a different face value on another date", () => {
   const fri = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
   const sat = Check.listing(terms, { event_id: "winter-orchestra-2027-02-13", tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
