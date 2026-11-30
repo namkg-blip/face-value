@@ -10,6 +10,27 @@ import { Places } from "./places.js";
  */
 export class Checker {
   /**
+   * Asks the visitor before this site's code contacts another origin, as the runtime's
+   * consent card does for partner agents. The page sets it; the bridge frame, where a
+   * calling site's runtime has already asked its visitor, leaves it null.
+   * Signature: (origin, purpose, fields) => Promise<boolean>.
+   */
+  static consent = null;
+
+  /**
+   * :param url: The other site's bridge URL.
+   * :param purpose: What the contact is for.
+   * :param fields: What will be sent.
+   * :return: A promise of a refusal object when the visitor declines, or null.
+   */
+  static async ask(url, purpose, fields) {
+    if (!Checker.consent) return null;
+    const origin = new URL(url).origin;
+    if (await Checker.consent(origin, purpose, fields)) return null;
+    return { ok: false, verdict: "cannot_verify", reason: `You declined to contact ${origin}. Nothing was sent, so there is no verdict.`, cannot_prove: [...CANNOT_PROVE] };
+  }
+
+  /**
    * :return: The organizers and marketplaces this checker knows, by name.
    */
   static directory() {
@@ -22,8 +43,27 @@ export class Checker {
    * :param args: organizer plus the listing fields Check.listing takes.
    * :return: A promise of {ok, verdict, ..., receipt} or {ok: false, reason}.
    */
+  /**
+   * :param label: An organizer name as a listing or an agent writes it.
+   * :return: The known organizer's exact name, matched without case or spacing, or null.
+   */
+  static knownName(label) {
+    const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return Object.keys(Checker.directory().organizers).find((name) => norm(name) === norm(label)) || null;
+  }
+
   static async check(args) {
-    const organizer = Checker.directory().organizers[args.organizer];
+    const name = Checker.knownName(args.organizer);
+    if (!name && Object.keys(Checker.directory().organizers).length && (!args.organizer || args.organizer.trim() === "")) {
+      // No organizer named: ask the ones this checker knows, one by one.
+      for (const known of Object.keys(Checker.directory().organizers)) {
+        const r = await Checker.check({ ...args, organizer: known });
+        const unknown = r.verdict === "cannot_verify" && /not in the organizer's terms|does not name the event|declined/.test((r.reasons || [r.reason]).join(" "));
+        if (!unknown) return r;
+      }
+    }
+    const organizer = name ? Checker.directory().organizers[name] : null;
+    if (organizer) args = { ...args, organizer: name };
     if (!organizer) {
       const known = Object.keys(Checker.directory().organizers).join(", ");
       return {
@@ -34,9 +74,11 @@ export class Checker {
       };
     }
     const fields = {};
-    for (const key of ["event_id", "event_title", "date", "month_day", "tier_id", "tier_name", "quantity", "price", "price_basis"]) {
+    for (const key of ["event_id", "event_title", "date", "month_day", "tier_id", "tier_name", "quantity", "price", "price_basis", "currency"]) {
       if (args[key] !== undefined && args[key] !== "") fields[key] = args[key];
     }
+    const declined = await Checker.ask(organizer.bridge, `ask ${args.organizer} to check a resale price`, fields);
+    if (declined) return declined;
     const result = await BridgeCall.read(organizer.bridge, "check_resale_price", fields, args.organizer);
     return {
       ok: true,
@@ -61,6 +103,8 @@ export class Checker {
     if (!market) {
       return { ok: false, reason: `This checker cannot read listings from ${args.marketplace}. Paste the listing's details instead.` };
     }
+    const declined = await Checker.ask(market.bridge, `read listing ${args.id} on ${args.marketplace}`, { id: args.id });
+    if (declined) return declined;
     const read = await BridgeCall.read(market.bridge, "get_listing", { id: args.id }, args.marketplace);
     if (!read.ok) return { ok: false, reason: read.reason };
     const l = read.listing;

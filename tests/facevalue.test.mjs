@@ -1,4 +1,4 @@
-// Node tests for the Face Value core. Run: node --test "app/core/*.test.mjs"
+// Node tests for the Face Value core. Run: node --test "tests/*.test.mjs"
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -90,16 +90,43 @@ test("an impossible calendar date makes the terms invalid", () => {
   assert.ok(Terms.problems(bad).some((p) => p.includes("real date")));
 });
 
-test("a tier alias inside a longer name still matches", () => {
-  const r = Check.listing(terms, { event_id: "quayside-jazz-2027-03-06", tier_name: "GA Pit", quantity: 1, price: 40, price_basis: "per_ticket" });
-  assert.equal(r.verdict, VERDICT.WITHIN);
-  assert.equal(r.tier.id, "standing");
+test("a tier name with extra words is not bound to the plain tier", () => {
+  const r = Check.listing(terms, { event_id: "quayside-jazz-2027-03-06", tier_name: "VIP Standing", quantity: 1, price: 40, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
+  const alias = Check.listing(terms, { event_id: "quayside-jazz-2027-03-06", tier_name: "General Admission", quantity: 1, price: 40, price_basis: "per_ticket" });
+  assert.equal(alias.tier.id, "standing");
+});
+
+test("a day that is not MM-DD is refused, and an inferred year is flagged", () => {
+  const bad = Check.listing(terms, { event_title: "Winter Orchestra", month_day: "13-45", tier_name: "Stalls A", quantity: 1, price: 70, price_basis: "per_ticket" });
+  assert.equal(bad.verdict, VERDICT.CANNOT_VERIFY);
+  const ok = Check.listing(terms, { event_title: "Winter Orchestra", month_day: "02-12", tier_name: "Stalls A", quantity: 1, price: 70, price_basis: "per_ticket" });
+  assert.ok(ok.flags.some((f) => f.includes("no year")));
 });
 
 test("a face value of 0 makes the terms invalid", () => {
   const bad = structuredClone(terms);
   bad.events[0].tiers[0].face_value = 0;
   assert.ok(Terms.problems(bad).length > 0);
+});
+
+test("a lone letter is not guessed as a tier", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_name: "A", quantity: 1, price: 70, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
+});
+
+test("a cap with a fraction of a cent is rounded down", () => {
+  const t = structuredClone(terms);
+  t.events[2].tiers[0].face_value = 40.05;
+  t.events[2].tiers[0].fees = { booking: 0 };
+  const r = Check.listing(t, { event_id: "quayside-jazz-2027-03-06", tier_id: "standing", quantity: 1, price: 44.06, price_basis: "per_ticket" });
+  assert.equal(r.cap_per_ticket, 44.05);
+  assert.equal(r.verdict, VERDICT.OVER);
+});
+
+test("a listing in another currency is not compared", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket", currency: "EUR" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
 });
 
 test("the same tier name has a different face value on another date", () => {

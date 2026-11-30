@@ -6,6 +6,9 @@ import { Checker } from "./js/checker.js";
  * The page object.
  */
 class CheckerPage {
+  /** Origins the visitor allowed for this tab. */
+  static allowed = new Set();
+
   constructor() {
     this.history = [];
   }
@@ -130,9 +133,64 @@ class CheckerPage {
   }
 
   /**
+   * Ask the visitor before this site's code contacts another origin. "Always for this
+   * site" lasts until the tab is closed or reloaded.
+   *
+   * :param origin: The other site's origin.
+   * :param purpose: What the contact is for.
+   * :param fields: What will be sent.
+   * :return: A promise of true when the visitor allows it.
+   */
+  static consent(origin, purpose, fields) {
+    if (CheckerPage.allowed.has(origin)) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "consent";
+      dialog.setAttribute("aria-labelledby", "consent-title");
+      const h = document.createElement("h2");
+      h.id = "consent-title";
+      h.tabIndex = -1;
+      h.textContent = `Contact ${origin.replace(/^https?:\/\//, "")}?`;
+      const p = document.createElement("p");
+      p.textContent = `This page's code will ${purpose}. It sends only:`;
+      const pre = document.createElement("pre");
+      pre.textContent = JSON.stringify(fields, null, 2);
+      const note = document.createElement("p");
+      note.className = "small";
+      note.textContent = "No personal details, no seller details and no chat text. That site, like any site, sees your browser's network address.";
+      // Each button settles the answer itself; Escape counts as "don't contact".
+      const finish = (answer) => {
+        if (answer === "always") CheckerPage.allowed.add(origin);
+        if (dialog.open) dialog.close();
+        dialog.remove();
+        resolve(answer === "once" || answer === "always");
+      };
+      const once = document.createElement("button");
+      once.textContent = "Allow";
+      once.addEventListener("click", () => finish("once"));
+      const always = document.createElement("button");
+      always.textContent = "Always for this site in this tab";
+      always.addEventListener("click", () => finish("always"));
+      const no = document.createElement("button");
+      no.className = "secondary";
+      no.textContent = "Don't contact it";
+      no.addEventListener("click", () => finish("no"));
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        finish("no");
+      });
+      dialog.append(h, p, pre, note, once, always, no);
+      document.body.append(dialog);
+      dialog.showModal();
+      h.focus();
+    });
+  }
+
+  /**
    * Wire the forms.
    */
   start() {
+    Checker.consent = CheckerPage.consent;
     const organizer = document.querySelector("#c-organizer");
     for (const name of Object.keys(Checker.directory().organizers)) {
       const option = document.createElement("option");

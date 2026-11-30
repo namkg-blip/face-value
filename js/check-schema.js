@@ -15,9 +15,9 @@ export class CheckSchema {
     const base = ListingSchema.schema();
     return {
       ...base,
-      required: ["organizer", ...base.required],
+      required: [...base.required],
       properties: {
-        organizer: { type: "string", maxLength: 80, description: "The event's organizer or venue, as the listing names it, such as Fernquay Music Hall." },
+        organizer: { type: "string", maxLength: 80, description: "The event's organizer or venue, as the listing names it, such as Fernquay Music Hall. Leave it out when the listing does not say: the checker asks the organizers it knows." },
         ...base.properties,
       },
     };

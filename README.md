@@ -17,14 +17,14 @@ The face value of a ticket is a fact only the organizer holds. A resale site doe
 ## How it uses the open agentic web
 
 - **Numbers never pass through a model.** The checker's and the marketplace's code call the organizer's shared read `check_resale_price` through the organizer's action bridge, in a hidden frame on the organizer's origin (the spec runtime's `ActionBridgeClient`, see `js/bridge-call.js`). The model only reads the post and explains the answer.
-- **Agents ask agents, after consent.** For open questions, the checker's agent asks Fernquay Music Hall's or Second Seat's agent network. The visitor sees a consent card before anything is sent.
+- **Agents ask agents, after consent.** For open questions, the checker's agent asks Fernquay Music Hall's or Second Seat's agent network behind the runtime's consent card. When this page's own code asks another site's bridge for a price check, the page asks first too, showing the origin and the exact fields.
 - **Callable by peers.** This site's bridge shares `check_listing` with every site, so another site's agent can ask Face Value Check, which asks the organizer in turn.
 - **Ambiguity is a verdict.** No date for a show with two performances, a tier name that fits two tiers, or a price that may be per ticket or for all tickets gives `cannot_verify` with what is missing, never a guess.
 - **Bring your own key.** The visitor picks the LLM provider and key in the settings. No site pays for or sees model calls.
 
 ## Tools for others
 
-- [face-value-terms 0.1](https://namkg-blip.github.io/face-value/terms-format.html): a small JSON format for an organizer's face values and resale rules.
+- [face-value-terms 0.1](https://namkg-blip.github.io/face-value/terms-format.html): a small JSON format for an organizer's face values and resale rules, with a JSON Schema (`face-value-terms-0.1.schema.json`).
 - `tools/check_terms.mjs`: validates a terms file and prints the price table checkers will compute.
   ```
   node tools/check_terms.mjs https://fv-demo-hall.github.io/resale-terms.json

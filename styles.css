@@ -173,3 +173,9 @@ button.secondary { background: #fff; color: var(--primary); border: 1px solid va
 .verdict.warn { border-left-color: var(--warn); }
 .verdict .cannot { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 .assistant { margin-top: 24px; }
+
+dialog.consent { max-width: 520px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+dialog.consent::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog.consent h2 { margin-top: 0; font-size: 20px; }
+dialog.consent pre { background: var(--bg); padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+dialog.consent button { margin: 8px 8px 0 0; }

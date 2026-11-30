@@ -38,6 +38,7 @@
             <tr><td>events[].tiers[].face_value, fees</td><td>Amounts with at most 2 decimals. Fees are named, such as booking.</td></tr>
           </tbody>
         </table>
+        <p>Machine-readable: <a href="face-value-terms-0.1.schema.json">face-value-terms-0.1.schema.json</a> (JSON Schema). Known gaps in 0.1: concession or per-purchase prices, resale platform fee caps, a currency per event, and signatures.</p>
         <p>The cap per ticket is the base times (100 + cap_percent) / 100, rounded down to the cent. A checker never guesses: a listing with no date for a show with two performances, a tier name that fits two tiers, or a price that may be per ticket or for all tickets gets "cannot verify" with what is missing.</p>
       </section>
 
