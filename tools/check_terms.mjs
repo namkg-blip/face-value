@@ -12,6 +12,17 @@ import { PriceTable, Terms } from "../js/facevalue.js";
  */
 class CheckTerms {
   /**
+   * :param url: An https address.
+   * :return: A promise of the body text.
+   * :raises Error: On a status other than 2xx.
+   */
+  static async fetchText(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.text();
+  }
+
+  /**
    * :param argv: Command-line arguments after the script name.
    * :return: A promise of the exit code: 0 when valid, 1 otherwise.
    */
@@ -24,7 +35,7 @@ class CheckTerms {
     let doc;
     try {
       const text = /^https?:\/\//.test(source)
-        ? await (await fetch(source)).text()
+        ? await CheckTerms.fetchText(source)
         : await readFile(source, "utf8");
       doc = JSON.parse(text);
     } catch (error) {

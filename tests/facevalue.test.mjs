@@ -90,6 +90,18 @@ test("an impossible calendar date makes the terms invalid", () => {
   assert.ok(Terms.problems(bad).some((p) => p.includes("real date")));
 });
 
+test("a tier alias inside a longer name still matches", () => {
+  const r = Check.listing(terms, { event_id: "quayside-jazz-2027-03-06", tier_name: "GA Pit", quantity: 1, price: 40, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.WITHIN);
+  assert.equal(r.tier.id, "standing");
+});
+
+test("a face value of 0 makes the terms invalid", () => {
+  const bad = structuredClone(terms);
+  bad.events[0].tiers[0].face_value = 0;
+  assert.ok(Terms.problems(bad).length > 0);
+});
+
 test("the same tier name has a different face value on another date", () => {
   const fri = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
   const sat = Check.listing(terms, { event_id: "winter-orchestra-2027-02-13", tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });

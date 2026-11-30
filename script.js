@@ -30,7 +30,12 @@ class CheckerPage {
    * :return: A promise of the check, also shown on the page.
    */
   async check(args) {
-    const result = await Checker.check(args);
+    let result;
+    try {
+      result = await Checker.check(args);
+    } catch (error) {
+      result = { ok: false, reason: "Could not reach the organizer's site, so there is no verdict.", cannot_prove: [] };
+    }
     this.remember(result);
     return result;
   }
@@ -40,7 +45,12 @@ class CheckerPage {
    * :return: A promise of the check, also shown on the page.
    */
   async checkMarketListing(args) {
-    const result = await Checker.checkMarketListing(args);
+    let result;
+    try {
+      result = await Checker.checkMarketListing(args);
+    } catch (error) {
+      result = { ok: false, reason: "Could not reach the marketplace or the organizer's site, so there is no verdict.", cannot_prove: [] };
+    }
     this.remember(result);
     return result;
   }
@@ -100,10 +110,11 @@ class CheckerPage {
     for (const reason of r.reasons || (r.reason ? [r.reason] : [])) add("", reason);
     for (const flag of r.flags || []) add("Also", flag);
     if (r.cap_per_ticket !== undefined && r.cap_per_ticket !== null) {
-      add("Organizer's numbers", `face value ${r.face_value} + fees ${r.fees}; cap ${r.cap_per_ticket} ${r.currency} per ticket (${r.cap_rule})`);
+      add("Organizer's numbers", `face value ${r.face_value.toFixed(2)} + fees ${r.fees.toFixed(2)}; cap ${r.cap_per_ticket.toFixed(2)} ${r.currency} per ticket (${r.cap_rule})`);
     }
     for (const x of r.readings || []) {
-      add(x.basis === "total" ? "If the price is for all tickets" : "Per ticket", `${x.per_ticket} ${r.currency} = ${x.ratio_to_face_value}x face value, ${x.over_cap_total} ${r.currency} over the cap in total`);
+      const over = x.over_cap_total > 0 ? `${x.over_cap_total.toFixed(2)} ${r.currency} over the cap in total` : "within the cap";
+      add(x.basis === "total" ? "If the price is for all tickets" : "Per ticket", `${x.per_ticket.toFixed(2)} ${r.currency} = ${x.ratio_to_price_paid}x what the buyer paid (${x.ratio_to_face_value}x face value); ${over}`);
     }
     if (r.candidates?.length) add("Which one?", r.candidates.join(", "));
     if (r.receipt) add("Sent", `to ${r.receipt.at}: ${JSON.stringify(r.receipt.sent)}. Not sent: ${r.receipt.not_sent}.`);
