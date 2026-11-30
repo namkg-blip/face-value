@@ -1,0 +1,98 @@
+// Node tests for the Face Value core. Run: node --test "app/core/*.test.mjs"
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Check, Terms, VERDICT } from "../js/facevalue.js";
+
+const terms = JSON.parse(readFileSync(new URL("./fixtures/resale-terms.json", import.meta.url), "utf8"));
+const orchestraFri = { event_id: "winter-orchestra-2027-02-12" };
+
+test("the demo terms are valid", () => {
+  assert.deepEqual(Terms.problems(terms), []);
+});
+
+test("broken terms are reported, not used", () => {
+  const bad = structuredClone(terms);
+  bad.events[0].tiers[0].face_value = 68.005;
+  const r = Check.listing(bad, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
+  assert.match(r.reasons[0], /not valid/);
+});
+
+test("exactly what the buyer paid, fees included, is within a 0% cap", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 2, price: 75, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.WITHIN);
+  assert.equal(r.cap_per_ticket, 75);
+});
+
+test("one cent over the cap is over", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 2, price: 75.01, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.OVER);
+  assert.equal(r.readings[0].over_cap_total, 0.02);
+});
+
+test("2.4x face value is over the cap, with the overage for all tickets", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_name: "stalls a", quantity: 2, price: 163.2, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.OVER);
+  assert.equal(r.readings[0].ratio_to_face_value, 2.4);
+  assert.equal(r.readings[0].over_cap_total, 176.4);
+});
+
+test("a 10% cap allows 10% over the paid price", () => {
+  const ok = Check.listing(terms, { event_id: "quayside-jazz-2027-03-06", tier_name: "GA", quantity: 1, price: 48.4, price_basis: "per_ticket" });
+  assert.equal(ok.verdict, VERDICT.WITHIN);
+  const over = Check.listing(terms, { event_id: "quayside-jazz-2027-03-06", tier_name: "GA", quantity: 1, price: 48.41, price_basis: "per_ticket" });
+  assert.equal(over.verdict, VERDICT.OVER);
+});
+
+test("a title with two performances needs the date", () => {
+  const r = Check.listing(terms, { event_title: "Winter Orchestra", tier_name: "Stalls B", quantity: 1, price: 50, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
+  assert.equal(r.candidates.length, 2);
+  const dated = Check.listing(terms, { event_title: "Winter Orchestra", date: "2027-02-13", tier_name: "Stalls B", quantity: 1, price: 49.5, price_basis: "per_ticket" });
+  assert.equal(dated.verdict, VERDICT.WITHIN);
+});
+
+test("the same tier name has a different face value on another date", () => {
+  const fri = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
+  const sat = Check.listing(terms, { event_id: "winter-orchestra-2027-02-13", tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
+  assert.equal(fri.verdict, VERDICT.WITHIN);
+  assert.equal(sat.verdict, VERDICT.OVER);
+});
+
+test("a partial tier name that fits two tiers is not guessed", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_name: "Balcony", quantity: 1, price: 30, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
+  assert.deepEqual(r.candidates, ["Balcony Front", "Balcony Rear"]);
+});
+
+test("an unknown price basis decides only when both readings agree", () => {
+  const both = Check.listing(terms, { ...orchestraFri, tier_id: "balcony-rear", quantity: 2, price: 30, price_basis: "unknown" });
+  assert.equal(both.verdict, VERDICT.WITHIN);
+  const split = Check.listing(terms, { ...orchestraFri, tier_id: "balcony-rear", quantity: 2, price: 60, price_basis: "unknown" });
+  assert.equal(split.verdict, VERDICT.CANNOT_VERIFY);
+  assert.equal(split.readings.length, 2);
+  const single = Check.listing(terms, { ...orchestraFri, tier_id: "balcony-rear", quantity: 1, price: 60, price_basis: "unknown" });
+  assert.equal(single.verdict, VERDICT.OVER);
+});
+
+test("more tickets than one buyer could buy is flagged", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-b", quantity: 6, price: 58, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.WITHIN);
+  assert.equal(r.flags.length, 1);
+});
+
+test("an event with resale not allowed says so", () => {
+  const r = Check.listing(terms, { event_id: "harbour-gala-2027-03-20", tier_id: "gala", quantity: 1, price: 90, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.NOT_PERMITTED);
+});
+
+test("an event the organizer does not list cannot be verified", () => {
+  const r = Check.listing(terms, { event_title: "Some Other Show", tier_name: "Stalls A", quantity: 1, price: 10, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
+});
+
+test("every result lists what a price check cannot prove", () => {
+  const r = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 75, price_basis: "per_ticket" });
+  assert.ok(r.cannot_prove.length >= 3);
+});

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Face Value Check: ask the organizer what a resale ticket should cost</title>
+    <meta name="description" content="Paste a resale ticket listing. Face Value Check asks the event organizer's own site whether the price is within its published resale cap, and shows exactly what it sent.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <p class="brand">Face Value Check</p>
+      <nav aria-label="Main navigation"><a href="#assistant">Paste a listing</a><a href="#forms">Check without AI</a><a href="#how">How it works</a><a href="terms-format.html">For organizers</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Is that resale price fair? Ask the organizer, not the seller.</h1>
+        <p>Paste a resale post from anywhere. The assistant reads the event, seat tier, number of tickets and price, and asks the event organizer's own site to check it against the resale cap the organizer publishes. You see the organizer's numbers, what was sent, and what a price check cannot prove.</p>
+        <p class="demo-note">Demo: the organizer, marketplace, events and prices are made up.</p>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Paste a listing</h2>
+        <p>Try: "2x Stalls A, Fernquay Winter Orchestra Fri 12 Feb, 160 each". The assistant asks before it contacts another site's assistant.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. A price check sends only the listing's event, date, seat tier, quantity and price to the organizer's site.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the forms below.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section id="forms" aria-labelledby="forms-heading">
+        <h2 id="forms-heading">Check without AI</h2>
+        <div class="two">
+          <form id="check-form" class="panel">
+            <h3>A listing you saw</h3>
+            <label>Organizer <select id="c-organizer" name="organizer" required></select></label>
+            <label>Event <input name="event_title" value="Fernquay Winter Orchestra" maxlength="120" required></label>
+            <label>Date (if the listing says) <input name="date" type="date" value="2027-02-12"></label>
+            <label>Seat tier <input name="tier_name" value="Stalls A" maxlength="60" required></label>
+            <label>Tickets <input name="quantity" type="number" min="1" max="50" value="2" required></label>
+            <label>Asked price <input name="price" type="number" min="0.01" step="0.01" value="160" required></label>
+            <label>The price is
+              <select name="price_basis">
+                <option value="per_ticket">per ticket</option>
+                <option value="total">for all tickets</option>
+                <option value="unknown">not stated</option>
+              </select>
+            </label>
+            <button type="submit">Ask the organizer</button>
+          </form>
+          <form id="listing-form" class="panel">
+            <h3>A Second Seat listing</h3>
+            <label>Listing id <input name="id" value="ss-101" maxlength="20" required></label>
+            <button type="submit">Read it and ask the organizer</button>
+            <p class="small">Second Seat shares its public listings through its action bridge. The checker reads the listing there, then asks the listing's organizer.</p>
+          </form>
+        </div>
+        <div id="result" class="results" aria-live="polite"></div>
+      </section>
+
+      <section id="how" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ol>
+          <li>The organizer publishes one file of face values, fees, per-buyer limits and resale rules in the open <a href="terms-format.html" data-fact="terms_format">face-value-terms format</a>, and shares a price check through its site's action bridge.</li>
+          <li>This site's code opens the organizer's bridge in a hidden frame and sends only the listing's event, date, seat tier, quantity and price. The organizer's code answers. The AI model only reads the post and explains the answer.</li>
+          <li>When the listing is vague, such as no date for an event with two performances, or a price that may be per ticket or for all tickets, the answer is "cannot verify", not a guess.</li>
+          <li>Other agent sites can call this checker too: its bridge shares the same check with every site.</li>
+        </ol>
+        <p>Sites it knows today: <a href="https://fv-demo-hall.github.io/" data-fact="organizer_fernquay">Fernquay Music Hall</a> (organizer) and <a href="https://fv-demo-resale.github.io/" data-fact="marketplace_second_seat">Second Seat</a> (marketplace).</p>
+      </section>
+    </main>
+    <footer>
+      <p>Face Value Check is a demo for the Open Agentic Web Challenge. Not legal advice: it applies an organizer's published terms, not any law. The assistant runtime is Cognizant AI Lab's, under the Apache License 2.0 (runtime/LICENSE.txt).</p>
+    </footer>
+  </body>
+</html>

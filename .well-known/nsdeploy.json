@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "face_value_check",
+      "front_man": "face_value_check_assistant",
+      "aliases": [
+        "face_value_check",
+        "face_value_check_assistant"
+      ],
+      "url": "face_value_check"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

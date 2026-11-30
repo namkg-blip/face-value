@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>face-value-terms 0.1: publish your resale terms once</title>
+    <meta name="description" content="A small open JSON format for event organizers to publish face values, fees, per-buyer limits and resale caps, so any resale site or fan's agent can check a price against them.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <p class="brand"><a href="./" style="margin:0">Face Value Check</a></p>
+      <nav aria-label="Main navigation"><a href="./">Check a listing</a><a href="#fields">Fields</a><a href="#bridge">Share a check</a><a href="#tool">Validator</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>face-value-terms 0.1</h1>
+        <p>Organizers know what a ticket cost. This format lets them publish it once, as one JSON file on their own site, with the resale rule for each event. Resale sites and fans' agents read the file, or ask the organizer's agent, before a ticket changes hands. No central registry and no partnership deal.</p>
+        <p class="demo-note">Draft format made for the Open Agentic Web Challenge. Example: <a href="https://fv-demo-hall.github.io/resale-terms.json" data-fact="example">Fernquay Music Hall's terms</a> (made up).</p>
+      </section>
+
+      <section id="fields" aria-labelledby="fields-heading">
+        <h2 id="fields-heading">Fields</h2>
+        <table>
+          <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>format</td><td>Always "face-value-terms/0.1".</td></tr>
+            <tr><td>publisher.name</td><td>The organizer's name, as listings write it.</td></tr>
+            <tr><td>currency</td><td>A 3-letter code, such as USD, for every amount in the file.</td></tr>
+            <tr><td>updated</td><td>The date the organizer last changed the file.</td></tr>
+            <tr><td>events[].id, title, date, time</td><td>One entry per performance. Two performances of one show are two events with their own prices.</td></tr>
+            <tr><td>events[].per_buyer_limit</td><td>The most tickets one buyer could buy. A listing with more is flagged, not refused.</td></tr>
+            <tr><td>events[].resale.allowed</td><td>false when tickets may not be resold at all, with a note saying what to do instead.</td></tr>
+            <tr><td>events[].resale.cap_percent</td><td>How far over the base a resale may go: 0 means no more than the base.</td></tr>
+            <tr><td>events[].resale.cap_includes_fees</td><td>true when the base is what the buyer paid, fees included; false when it is the face value alone.</td></tr>
+            <tr><td>events[].tiers[].id, name, aliases</td><td>Each seat tier, with other names listings use for it.</td></tr>
+            <tr><td>events[].tiers[].face_value, fees</td><td>Amounts with at most 2 decimals. Fees are named, such as booking.</td></tr>
+          </tbody>
+        </table>
+        <p>The cap per ticket is the base times (100 + cap_percent) / 100, rounded down to the cent. A checker never guesses: a listing with no date for a show with two performances, a tier name that fits two tiers, or a price that may be per ticket or for all tickets gets "cannot verify" with what is missing.</p>
+      </section>
+
+      <section id="bridge" aria-labelledby="bridge-heading">
+        <h2 id="bridge-heading">Share a check from your own site</h2>
+        <p>An open agentic website can also share a read called <code>check_resale_price</code> through its action bridge, with <code>callerOrigins: ["*"]</code>. Then a marketplace's code, or another site's agent, asks your code for the verdict in a hidden frame on your origin, and your numbers never pass through anyone's model. Fernquay Music Hall's <code>bridge/bridge-actions.js</code> is a working example.</p>
+      </section>
+
+      <section id="tool" aria-labelledby="tool-heading">
+        <h2 id="tool-heading">Validator</h2>
+        <p>Check a file before you publish it, and see the price table checkers will compute:</p>
+        <pre>node tools/check_terms.mjs resale-terms.json</pre>
+        <p>The script and the checking core are in this site's source, under the Apache License 2.0.</p>
+      </section>
+    </main>
+    <footer>
+      <p>Not legal advice. The format records an organizer's own terms; it does not say what any law allows.</p>
+    </footer>
+  </body>
+</html>

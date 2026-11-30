@@ -1,0 +1,82 @@
+{
+  "brand": "Face Value Check Assistant",
+  "networks": [
+    {
+      "name": "face_value_check",
+      "front_man": "face_value_check_assistant",
+      "hocon": "./face_value_check.network.json",
+      "description": "Paste a resale ticket listing: the event organizer's own site checks the price against its published cap.",
+      "tags": [
+        "agentified-website",
+        "ticket-resale",
+        "face-value"
+      ],
+      "sample_queries": [
+        "Saw this on a fan group: 2x Stalls A, Fernquay Winter Orchestra Fri 12 Feb, 160 each. Is that fair?",
+        "Check Second Seat listing ss-101.",
+        "Balcony seats for the Winter Orchestra, 2 tickets, 120. OK?",
+        "Is this seller trustworthy, and can you buy the tickets for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://fv-demo-hall.github.io",
+    "https://fv-demo-resale.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees, plus page-local actions. Its page code reads the organizers' and marketplaces' shared reads through their action bridges and shows a receipt of what it sent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "face_value_check",
+    "front_man": "face_value_check_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#14532d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "face_value_check",
+        "front_man": "face_value_check_assistant",
+        "aliases": [
+          "face_value_check",
+          "face_value_check_assistant"
+        ],
+        "url": "face_value_check"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_checker_state",
+      "check_listing",
+      "check_market_listing"
+    ]
+  }
+}

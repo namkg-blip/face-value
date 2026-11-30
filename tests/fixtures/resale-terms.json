@@ -1,0 +1,80 @@
+{
+  "format": "face-value-terms/0.1",
+  "publisher": {
+    "name": "Fernquay Music Hall",
+    "note": "A made-up venue in the made-up town of Fernquay, for a demo. No real event, price or ticket."
+  },
+  "currency": "USD",
+  "updated": "2026-12-01",
+  "events": [
+    {
+      "id": "winter-orchestra-2027-02-12",
+      "title": "Fernquay Winter Orchestra",
+      "date": "2027-02-12",
+      "time": "19:30",
+      "per_buyer_limit": 4,
+      "resale": {
+        "allowed": true,
+        "cap_percent": 0,
+        "cap_includes_fees": true,
+        "note": "Resale is allowed at no more than what the buyer paid, fees included."
+      },
+      "tiers": [
+        { "id": "stalls-a", "name": "Stalls A", "face_value": 68.00, "fees": { "booking": 5.50, "venue_restoration": 1.50 } },
+        { "id": "stalls-b", "name": "Stalls B", "face_value": 52.00, "fees": { "booking": 4.50, "venue_restoration": 1.50 } },
+        { "id": "balcony-front", "name": "Balcony Front", "face_value": 45.00, "fees": { "booking": 4.00, "venue_restoration": 1.50 } },
+        { "id": "balcony-rear", "name": "Balcony Rear", "face_value": 30.00, "fees": { "booking": 3.00, "venue_restoration": 1.50 } }
+      ]
+    },
+    {
+      "id": "winter-orchestra-2027-02-13",
+      "title": "Fernquay Winter Orchestra",
+      "date": "2027-02-13",
+      "time": "15:00",
+      "per_buyer_limit": 4,
+      "resale": {
+        "allowed": true,
+        "cap_percent": 0,
+        "cap_includes_fees": true,
+        "note": "Resale is allowed at no more than what the buyer paid, fees included."
+      },
+      "tiers": [
+        { "id": "stalls-a", "name": "Stalls A", "face_value": 58.00, "fees": { "booking": 5.00, "venue_restoration": 1.50 } },
+        { "id": "stalls-b", "name": "Stalls B", "face_value": 44.00, "fees": { "booking": 4.00, "venue_restoration": 1.50 } },
+        { "id": "balcony-front", "name": "Balcony Front", "face_value": 38.00, "fees": { "booking": 3.50, "venue_restoration": 1.50 } },
+        { "id": "balcony-rear", "name": "Balcony Rear", "face_value": 25.00, "fees": { "booking": 2.50, "venue_restoration": 1.50 } }
+      ]
+    },
+    {
+      "id": "quayside-jazz-2027-03-06",
+      "title": "Quayside Jazz Weekend",
+      "date": "2027-03-06",
+      "time": "18:00",
+      "per_buyer_limit": 6,
+      "resale": {
+        "allowed": true,
+        "cap_percent": 10,
+        "cap_includes_fees": true,
+        "note": "Resale is allowed at up to 10% over what the buyer paid, fees included."
+      },
+      "tiers": [
+        { "id": "standing", "name": "Standing", "aliases": ["GA", "General Admission", "Floor"], "face_value": 40.00, "fees": { "booking": 4.00 } },
+        { "id": "seated", "name": "Seated", "face_value": 55.00, "fees": { "booking": 5.00 } }
+      ]
+    },
+    {
+      "id": "harbour-gala-2027-03-20",
+      "title": "Harbour Lights Charity Gala",
+      "date": "2027-03-20",
+      "time": "19:00",
+      "per_buyer_limit": 2,
+      "resale": {
+        "allowed": false,
+        "note": "Tickets are named and cannot be resold. Unwanted tickets can be returned to the hall for a refund."
+      },
+      "tiers": [
+        { "id": "gala", "name": "Gala Seat", "face_value": 90.00, "fees": { "booking": 0.00 } }
+      ]
+    }
+  ]
+}
