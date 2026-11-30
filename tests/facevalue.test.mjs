@@ -129,6 +129,19 @@ test("a listing in another currency is not compared", () => {
   assert.equal(r.verdict, VERDICT.CANNOT_VERIFY);
 });
 
+test("the organizer's name in front of the title is ignored", () => {
+  const r = Check.listing(terms, { event_title: "Fernquay Music Hall - Quayside Jazz Weekend", tier_name: "Standing", quantity: 1, price: 40, price_basis: "per_ticket" });
+  assert.equal(r.verdict, VERDICT.WITHIN);
+});
+
+test("a cap percent with decimals is computed in integers", () => {
+  const t = structuredClone(terms);
+  t.events[2].resale.cap_percent = 12.5;
+  const r = Check.listing(t, { event_id: "quayside-jazz-2027-03-06", tier_id: "standing", quantity: 1, price: 49.5, price_basis: "per_ticket" });
+  assert.equal(r.cap_per_ticket, 49.5);
+  assert.equal(r.verdict, VERDICT.WITHIN);
+});
+
 test("the same tier name has a different face value on another date", () => {
   const fri = Check.listing(terms, { ...orchestraFri, tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });
   const sat = Check.listing(terms, { event_id: "winter-orchestra-2027-02-13", tier_id: "stalls-a", quantity: 1, price: 70, price_basis: "per_ticket" });

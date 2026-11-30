@@ -49,7 +49,12 @@ export class Checker {
    */
   static knownName(label) {
     const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    return Object.keys(Checker.directory().organizers).find((name) => norm(name) === norm(label)) || null;
+    const names = Object.keys(Checker.directory().organizers);
+    const exact = names.find((name) => norm(name) === norm(label));
+    if (exact || !norm(label)) return exact || null;
+    // A shortened name, such as "Pier Nine", when it fits exactly one organizer.
+    const partial = names.filter((name) => norm(label).split(" ").every((w) => norm(name).split(" ").includes(w)));
+    return partial.length === 1 ? partial[0] : null;
   }
 
   static async check(args) {
@@ -57,10 +62,16 @@ export class Checker {
     if (!name && Object.keys(Checker.directory().organizers).length && !args._probing) {
       // No organizer named, or one written differently ("Fernquay Hall"): ask the ones this
       // checker knows, one by one, and use the one whose terms list the event.
+      let declined = 0;
       for (const known of Object.keys(Checker.directory().organizers)) {
         const r = await Checker.check({ ...args, organizer: known, _probing: true });
-        const unknown = r.verdict === "cannot_verify" && /not in the organizer's terms|does not name the event|declined/.test((r.reasons || [r.reason]).join(" "));
+        const text = (r.reasons || [r.reason]).join(" ");
+        if (/declined/.test(text)) declined += 1;
+        const unknown = r.verdict === "cannot_verify" && /not in the organizer's terms|does not name the event|declined/.test(text);
         if (!unknown) return r;
+      }
+      if (declined) {
+        return { ok: false, verdict: "cannot_verify", reason: "You declined to contact one or more organizer sites, so the event could not be looked up. Nothing was sent to those sites.", cannot_prove: [...CANNOT_PROVE] };
       }
     }
     const organizer = name ? Checker.directory().organizers[name] : null;

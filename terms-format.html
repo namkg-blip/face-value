@@ -33,7 +33,7 @@
             <tr><td>events[].per_buyer_limit</td><td>The most tickets one buyer could buy. A listing with more is flagged, not refused.</td></tr>
             <tr><td>events[].resale.allowed</td><td>false when tickets may not be resold at all, with a note saying what to do instead.</td></tr>
             <tr><td>events[].resale.cap_percent</td><td>How far over the base a resale may go: 0 means no more than the base.</td></tr>
-            <tr><td>events[].resale.cap_includes_fees</td><td>true when the base is what the buyer paid, fees included; false when it is the face value alone.</td></tr>
+            <tr><td>events[].resale.cap_includes_fees</td><td>true when the base is the listed face value plus fees; false when it is the face value alone.</td></tr>
             <tr><td>events[].tiers[].id, name, aliases</td><td>Each seat tier, with other names listings use for it.</td></tr>
             <tr><td>events[].tiers[].face_value, fees</td><td>Amounts with at most 2 decimals. Fees are named, such as booking.</td></tr>
           </tbody>

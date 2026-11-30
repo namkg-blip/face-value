@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://namkg-blip.github.io/face-value/face-value-terms-0.1.schema.json",
   "title": "face-value-terms 0.1",
-  "description": "An event organizer's face values, fees, per-buyer limits and resale rules. Amounts have at most 2 decimals. Known gaps in 0.1: concession or per-purchase prices, resale platform fee caps, a currency per event, signatures.",
+  "description": "An event organizer's face values, fees, per-buyer limits and resale rules. Amounts have at most 2 decimals. Known gaps in 0.1: concession or per-purchase prices, resale platform fee caps, a currency per event, signatures. Amounts and cap_percent have at most 2 decimals; that is checked by tools/check_terms.mjs, not by this schema, because JSON Schema multipleOf fails on binary floating point.",
   "type": "object",
   "required": [
     "format",
@@ -132,15 +132,13 @@
                 },
                 "face_value": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
-                  "multipleOf": 0.01
+                  "exclusiveMinimum": 0
                 },
                 "fees": {
                   "type": "object",
                   "additionalProperties": {
                     "type": "number",
-                    "minimum": 0,
-                    "multipleOf": 0.01
+                    "minimum": 0
                   }
                 }
               }
